@@ -25,7 +25,7 @@ import os
 # ============================================================
 # CONFIG — Bot Token + Speed Settings (Original Preserved)
 # ============================================================
-API_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
+API_TOKEN = os.environ.get("BOT_TOKEN", "9087084097:AAH_w6hTZfknCYcUhUSEHzWlyp85m32o6QA").strip()
 if not API_TOKEN:
     try:
         from config_token import TOKEN as API_TOKEN  # local only, git-ignored
