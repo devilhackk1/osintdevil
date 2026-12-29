@@ -85,7 +85,7 @@ CHANNEL_LINK = ""
 WELCOME_IMAGE = "welcome.jpg"
 
 # Runtime diagnostics exposed on the health server at /diag
-DIAG = {"build": "2026-12-29-keepalive-2", "welcome_image": WELCOME_IMAGE, "welcome_error": None}
+DIAG = {"build": "2026-12-29-keepalive-3", "welcome_image": WELCOME_IMAGE, "welcome_error": None}
 
 bot = telebot.TeleBot(API_TOKEN, parse_mode="HTML")
 
@@ -2688,10 +2688,11 @@ def start_keepalive(interval=240):
     Render free web services sleep after ~15 min without inbound HTTP traffic.
     Telegram long-polling is outgoing only, so it does not count as activity.
     """
-    base_url = os.environ.get("RENDER_EXTERNAL_URL") or os.environ.get("KEEPALIVE_URL")
-    if not base_url:
-        print("⏭️ Keep-alive disabled (no RENDER_EXTERNAL_URL set)")
-        return None
+    base_url = (
+        os.environ.get("RENDER_EXTERNAL_URL")
+        or os.environ.get("KEEPALIVE_URL")
+        or "https://osintdevil.onrender.com"
+    )
     url = base_url.rstrip("/") + "/"
 
     def _ping_loop():
