@@ -1,0 +1,2 @@
+# Copy to config_token.py (git-ignored) for local runs.
+TOKEN = "123456789:AA_your_token_here"
