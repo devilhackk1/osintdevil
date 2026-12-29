@@ -91,7 +91,7 @@ bot = telebot.TeleBot(API_TOKEN, parse_mode="HTML")
 # COLOURFUL BUTTON THEME ENGINE (THEAM_DB + make_colored_btn)
 # Uses api_kwargs={"style": "danger" | "primary" | "success"}
 # ============================================================
-DEFAULT_THEAM = "Devil_hard"
+DEFAULT_THEAM = "devil_hard"
 
 THEAM_DB = {
     "devil_hard": {
@@ -248,7 +248,7 @@ BTN_TH_CRIMSON = f"🩸 {sc('Crimson Overdrive')}"
 BTN_TH_OCEAN = f"💙 {sc('Ocean Prime')}"
 
 THEME_BTN_MAP = {
-    BTN_TH_CYBER: "cyber_hard",
+    BTN_TH_CYBER: "devil_hard",
     BTN_TH_EMERALD: "emerald_matrix",
     BTN_TH_CRIMSON: "crimson_overdrive",
     BTN_TH_OCEAN: "ocean_prime",
