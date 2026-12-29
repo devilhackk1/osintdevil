@@ -2666,8 +2666,36 @@ def start_health_server():
     return server
 
 
+def start_keepalive(interval=240):
+    """Ping our own public URL so Render free tier never spins down.
+
+    Render free web services sleep after ~15 min without inbound HTTP traffic.
+    Telegram long-polling is outgoing only, so it does not count as activity.
+    """
+    base_url = os.environ.get("RENDER_EXTERNAL_URL") or os.environ.get("KEEPALIVE_URL")
+    if not base_url:
+        print("⏭️ Keep-alive disabled (no RENDER_EXTERNAL_URL set)")
+        return None
+    url = base_url.rstrip("/") + "/"
+
+    def _ping_loop():
+        time.sleep(20)
+        while True:
+            try:
+                requests.get(url, timeout=25)
+            except Exception:
+                pass
+            time.sleep(interval)
+
+    thread = threading.Thread(target=_ping_loop, daemon=True)
+    thread.start()
+    print(f"💓 Keep-alive pinging {url} every {interval}s")
+    return thread
+
+
 if __name__ == "__main__":
     start_health_server()
+    start_keepalive()
     print(f"⚡ {BOT_BRAND_NAME} ({BOT_VERSION})")
     print(f"🔓 {sc('Mode')}: 100% {sc('Free Unlimited')} ({sc('No Inline Keyboards')})")
     print(f"🎨 {sc('Button Themes')}: {', '.join(THEAM_DB.keys())} (api_kwargs style active)")
