@@ -84,6 +84,9 @@ REQUIRED_CHANNEL = "@devilmdbot_123"
 CHANNEL_LINK = ""
 WELCOME_IMAGE = "welcome.jpg"
 
+# Runtime diagnostics exposed on the health server at /diag
+DIAG = {"build": "2026-12-29-keepalive-2", "welcome_image": WELCOME_IMAGE, "welcome_error": None}
+
 bot = telebot.TeleBot(API_TOKEN, parse_mode="HTML")
 
 
@@ -1871,8 +1874,9 @@ def cmd_start(message):
             if caption is None:
                 bot.send_message(chat_id, welcome_card, parse_mode="HTML", reply_markup=welcome_keyboard)
             return
-        except Exception:
-            pass
+        except Exception as exc:
+            DIAG["welcome_error"] = f"{type(exc).__name__}: {exc}"[:400]
+            print(f"⚠️ welcome photo failed: {DIAG['welcome_error']}")
 
     boot_frames = [
         f"⚡ <b>{BOT_BRAND_NAME}</b>\n<blockquote>🛰️ {sc('Connecting To Cyber Server')} ▌</blockquote>",
@@ -2642,8 +2646,20 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 class _HealthCheckHandler(BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path.startswith("/diag"):
+            info = dict(DIAG)
+            info["welcome_file_exists"] = os.path.isfile(WELCOME_IMAGE)
+            info["cwd_has_image"] = sorted(f for f in os.listdir(".") if f.lower().endswith((".jpg", ".jpeg", ".png")))
+            body = json.dumps(info).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         self.send_response(200)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(b"Cyber Hard Bomber is running!")))
         self.end_headers()
         self.wfile.write(b"Cyber Hard Bomber is running!")
 
