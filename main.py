@@ -82,7 +82,7 @@ ADMIN_DB_PATH = "admin_db.json"
 # ============================================================
 REQUIRED_CHANNEL = "@devilmdbot_123"
 CHANNEL_LINK = ""
-WELCOME_IMAGE = ""
+WELCOME_IMAGE = "welcome.jpg"
 
 bot = telebot.TeleBot(API_TOKEN, parse_mode="HTML")
 
@@ -1861,7 +1861,15 @@ def cmd_start(message):
     if WELCOME_IMAGE:
         try:
             send_typing(chat_id, 0.3)
-            bot.send_photo(chat_id, WELCOME_IMAGE, caption=welcome_card, parse_mode="HTML", reply_markup=main_keyboard(chat_id))
+            welcome_keyboard = main_keyboard(chat_id)
+            caption = welcome_card if len(welcome_card) <= 1024 else None
+            if os.path.isfile(WELCOME_IMAGE):
+                with open(WELCOME_IMAGE, "rb") as welcome_file:
+                    bot.send_photo(chat_id, welcome_file, caption=caption, parse_mode="HTML", reply_markup=welcome_keyboard)
+            else:
+                bot.send_photo(chat_id, WELCOME_IMAGE, caption=caption, parse_mode="HTML", reply_markup=welcome_keyboard)
+            if caption is None:
+                bot.send_message(chat_id, welcome_card, parse_mode="HTML", reply_markup=welcome_keyboard)
             return
         except Exception:
             pass
